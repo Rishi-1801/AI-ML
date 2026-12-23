@@ -2,6 +2,10 @@ import streamlit as st
 from langgraph_database_backend import chatbot,retrieve_all_threads
 from langchain_core.messages import HumanMessage
 import uuid
+import os 
+
+os.environ["LANGSMITH_TRACING"] = "true"      # ---------> for tracing purpose
+os.environ['LANGSMITH_PROJECT']='CHATBOT'
 
 # ****************************  Utility Functions ************************
 
@@ -74,7 +78,15 @@ if user_input:
     with st.chat_message('user'):
         st.text(user_input)
 
-    config={'configurable':{'thread_id':st.session_state['thread_id']}}
+    # config={'configurable':{'thread_id':st.session_state['thread_id']}}  ---------> for normal
+
+    config={
+        'configurable':{'thread_id':st.session_state['thread_id']},   # ----------> for tracing purpose
+        'metadata':{"thread_id":st.session_state['thread_id']},
+        'run_name':"chat_turn"
+    }
+
+
     #response=chatbot.invoke({'messages':[HumanMessage(content=user_input)]},config=config)
     #ai_msg=response['messages'][-1].content
 
